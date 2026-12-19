@@ -7,7 +7,7 @@ Application de messagerie utilisant les tubes nommés (FIFO) sous Linux.
 ### Équipe
 - Warda El Jamghili : Développement du serveur
 - Douae El Heddaji : Développement du client
-- Khawla El Oudrhirhi : Tests et intégration
+- Khawla El Ouadrhiri : Tests et intégration
 
 ### Technologies
 - Langage C
