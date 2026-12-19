@@ -25,6 +25,5 @@ typedef struct {
     char texte[MAX_TEXT];
 } message_t;
 
-#define CLIENT_FIFO(pid) "/tmp/chat_%d"
-
+#define CLIENT_FIFO_FORMAT "/tmp/chat_%d"
 #endif
