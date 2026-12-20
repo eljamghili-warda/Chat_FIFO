@@ -1,15 +1,16 @@
 
 CC = gcc
 CFLAGS = -Wall -Wextra
-TARGET = server
-SRC = server.c
 
-all: $(TARGET)
+all: server client
 
-$(TARGET): $(SRC) common.h
-	$(CC) $(CFLAGS) $(SRC) -o $(TARGET)
+server: server.c common.h
+	$(CC) $(CFLAGS) server.c -o server
+
+client: client.c common.h
+	$(CC) $(CFLAGS) client.c -o client
 
 clean:
-	rm -f $(TARGET) test_send
+	rm -f server client test_send
 
 .PHONY: all clean
