@@ -1,6 +1,5 @@
-
 CC = gcc
-CFLAGS = -Wall -Wextra
+CFLAGS = -Wall -Wextra -g
 
 all: server client
 
@@ -11,6 +10,6 @@ client: client.c common.h
 	$(CC) $(CFLAGS) client.c -o client
 
 clean:
-	rm -f server client test_send
+	rm -f server client
 
 .PHONY: all clean
