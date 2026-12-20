@@ -77,18 +77,40 @@ void diffuser_public(message_t msg)
     }
 }
 
+
 void envoyer_prive(message_t msg)
 {
-    for (int i = 0; i < nb_clients; i++) {
-
-        if (strcmp(clients[i].pseudo, msg.destinataire) == 0) {
+    for (int i = 0; i < nb_clients; i++)
+    {
+        if (strcmp(clients[i].pseudo, msg.destinataire) == 0)
+        {
             envoyer_client(clients[i].pid, msg);
+
+            printf("[MESSAGE PRIVE] %s -> %s : %s\n",
+                   msg.pseudo, msg.destinataire, msg.texte);
             return;
         }
     }
 
-    printf("Destinataire introuvable : %s\n", msg.destinataire);
+    /* Destinataire introuvable : informer l'expediteur */
+    message_t reponse;
+    memset(&reponse, 0, sizeof(reponse));
+
+    reponse.type = MSG_RESPONSE;
+    reponse.pid = msg.pid;
+
+    strcpy(reponse.pseudo, "SERVEUR");
+
+    snprintf(reponse.texte, sizeof(reponse.texte),
+             "Erreur : %s n'est pas connecte.",
+             msg.destinataire);
+
+    envoyer_client(msg.pid, reponse);
+
+    printf("[SERVEUR] Destinataire introuvable : %s\n",
+           msg.destinataire);
 }
+
 
 void envoyer_liste(message_t msg)
 {
@@ -151,13 +173,16 @@ void traiter_message(message_t msg)
     }
 }
 
+
 void ajouter_client(message_t msg)
 {
+    /* Verifier le nombre maximum de clients */
     if (nb_clients >= MAX_CLIENTS) {
         printf("Nombre maximum de clients atteint.\n");
         return;
     }
 
+    /* Verifier si le PID existe deja */
     for (int i = 0; i < nb_clients; i++) {
         if (clients[i].pid == msg.pid) {
             printf("Client deja connecte.\n");
@@ -165,10 +190,38 @@ void ajouter_client(message_t msg)
         }
     }
 
+    /* Verifier si le pseudo est deja utilise */
+    for (int i = 0; i < nb_clients; i++) {
+        if (strcmp(clients[i].pseudo, msg.pseudo) == 0) {
+
+            message_t reponse;
+            memset(&reponse, 0, sizeof(reponse));
+
+            reponse.type = MSG_DISCONNECT;
+            reponse.pid = msg.pid;
+
+            strcpy(reponse.pseudo, "SERVEUR");
+
+            snprintf(reponse.texte, sizeof(reponse.texte),
+                     "Erreur : le pseudo %s est deja utilise.",
+                     msg.pseudo);
+
+            envoyer_client(msg.pid, reponse);
+
+            printf("[REFUS] Pseudo deja utilise : %s\n",
+                   msg.pseudo);
+
+            return;
+        }
+    }
+
+    /* Ajouter le nouveau client */
     clients[nb_clients].pid = msg.pid;
 
     strncpy(clients[nb_clients].pseudo, msg.pseudo,
             MAX_PSEUDO - 1);
+
+    clients[nb_clients].pseudo[MAX_PSEUDO - 1] = '\0';
 
     snprintf(clients[nb_clients].fifo,
              sizeof(clients[nb_clients].fifo),
@@ -181,6 +234,7 @@ void ajouter_client(message_t msg)
     printf("[CONNEXION] %s connecte. Clients : %d\n",
            msg.pseudo, nb_clients);
 }
+
 void supprimer_client(pid_t pid)
 {
     for (int i = 0; i < nb_clients; i++) {
